@@ -40,8 +40,6 @@ Robot::Robot()
 }
 
 void Robot::print_status(uint32_t delay) {
-    activateIR();
-
     uint32_t fps = delay == 0 ? 0 : 1000000 / delay;
     serial_printf(
         DebugLevel::TRACE,

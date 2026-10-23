@@ -78,7 +78,6 @@ bool handle_packet(Robot& r, JsonDocument packet) {
         ASSERT_FIELD(packet, "packetId", const char *)
 
         double delta_angle = packet["deltaHeadingRadians"].as<double>();
-
         r.turn(delta_angle, packet["packetId"].as<std::string>());
 
     } else if (type == DRIVE_TILES) {
@@ -91,7 +90,9 @@ bool handle_packet(Robot& r, JsonDocument packet) {
 
     } else if (type == CENTER_SEND) {
         ASSERT_FIELD(packet, "packetId", const char *)
-        r.center(packet["packetId"].as<std::string>());
+
+        send_success(packet["packetId"]); // Noop Center
+        // r.center(packet["packetId"].as<std::string>()); // Normal Center
     } else if (type == PING_SEND) {
         send_ping();
     }

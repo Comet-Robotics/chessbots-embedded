@@ -24,7 +24,7 @@ MotionController::MotionPhase MotionController::phase() {
         digitalWrite(ONBOARD_LED_PIN, HIGH);
 
         return ARRIVED;
-    } else if (abs(dist_err) < 3) {
+    } else if (abs(dist_err) < 7) {
         digitalWrite(ONBOARD_LED_PIN, LOW);
 
         return ALIGNING;
@@ -35,9 +35,9 @@ MotionController::MotionPhase MotionController::phase() {
     }
 }
 
-void MotionController::set_goal(Coordinate2D __goal_destination, double _goal_angle, std::optional<std::string> id) {
+void MotionController::set_goal(Coordinate2D __goal_destination, double __goal_angle, std::optional<std::string> id) {
     actionID = id;
-    _goal_angle = _goal_angle;
+    _goal_angle = __goal_angle;
     _goal_position = __goal_destination;
 }
 
