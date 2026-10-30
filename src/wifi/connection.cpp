@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <ArduinoJson.h>
 #include <WiFi.h>
 
@@ -27,7 +28,13 @@ int lastAttempt;
 bool reconnect_wifi() {
     if (!connected_wifi() && millis()-lastAttempt > 5000) {
         lastAttempt = millis();
-        return WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+        
+        if (WiFi.begin(WIFI_SSID, WIFI_PASSWORD)) {
+            ArduinoOTA.begin();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     return true;

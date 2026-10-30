@@ -265,7 +265,7 @@ void Robot::drive(double tiles, std::string id) {
     offset = offset.scale(TILE_SIZE_CM * tiles);
     Coordinate2D destination = motion_controller.goal_position().transform(offset);
 
-    motion_controller.set_goal(destination, rotation, id);
+    motion_controller.set_goal(destination, motion_controller.goal_angle(), id);
 }
 
 // Drives the wheels according to the powers set. Negative is backwards, Positive forwards

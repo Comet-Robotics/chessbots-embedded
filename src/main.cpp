@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <WiFi.h>
 
 #include "../env.h"
@@ -19,9 +20,6 @@ uint32_t connection_backoff_next_time = 0;
 void setup() {
     #if ONLINE
         WiFi.mode(WIFI_STA);
-        // reconnect_wifi();
-        // client.connect(SERVER_IP, SERVER_PORT);
-        // send_handshake();
     #endif
 
     if (LOGGING_LEVEL > 0) {
@@ -45,6 +43,8 @@ void loop() {
         if (!connected_server()) {
             reconnect_server();
         }
+
+        ArduinoOTA.handle();
 
         auto packet = recv_packet();
         if (packet.has_value()) {
