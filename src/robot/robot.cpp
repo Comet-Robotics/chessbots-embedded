@@ -161,12 +161,17 @@ void Robot::tick(uint32_t frame, uint32_t delta) {
 #define CENTER_MOTOR_SPEED .25
 #define LIGHT_DISTANCE 17 // In CM
 #define BACKUP_DIST 20.0
+static double PRE_CENTER_ROTATION;
+static Position PRE_CENTER_POSITION;
 void Robot::center_tick(uint32_t delay) {
     if (centeringStatus == NOT_CENTERING) {
         return;
     }
 
     if (centeringStatus == STARTED) {
+        PRE_CENTER_ROTATION = rotation;
+        PRE_CENTER_POSITION = position;
+
         drive_mode = DriveType::MANUAL;
 
         auto motor_speeds = std::make_tuple(CENTER_MOTOR_SPEED, CENTER_MOTOR_SPEED);
@@ -228,9 +233,21 @@ void Robot::center_tick(uint32_t delay) {
             front_right_ir.reset();
             motion_controller.set_goal(Coordinate2D(0.0, 0.0), M_PI / 2, centeringID);
             centeringID = std::nullopt;
-            centeringStatus = NOT_CENTERING;
+            centeringStatus = FINAL_CENTERING;
 
             deactivateIR();
+        }
+    }
+
+    if (centeringStatus == FINAL_CENTERING) {
+        drive_mode = DriveType::MOTION_CONTROL;
+
+        if (motion_controller.phase() == MotionController::MotionPhase::ARRIVED) {
+            position.x = (std::round(PRE_CENTER_POSITION.x/ TILE_DISTANCE_CM) * TILE_DISTANCE_CM) + (TILE_DISTANCE_CM / 2);
+            position.y = (std::round(PRE_CENTER_POSITION.y / TILE_DISTANCE_CM) * TILE_DISTANCE_CM) + (TILE_DISTANCE_CM / 2);
+            rotation = (std::round(PRE_CENTER_ROTATION / (M_PI / 2)) * (M_PI / 2));
+
+            centeringStatus = NOT_CENTERING;
         }
     }
 }
