@@ -6,7 +6,7 @@
 #include "utils/config.h"
 #include "utils/logging.h"
 
-static short LIGHT_RAW_VALUE_CUTOFF = 5000;
+static short LIGHT_RAW_VALUE_CUTOFF = 4000;
 bool is_ir_value_high(short value) {
     return value < LIGHT_RAW_VALUE_CUTOFF;
 }

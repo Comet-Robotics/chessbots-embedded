@@ -224,7 +224,8 @@ void Robot::center_tick(uint32_t delay) {
 
         if (front_left_ir.held_value() && front_right_ir.held_value()) {
             position.x = BACKUP_DIST;
- 
+            front_left_ir.reset();
+            front_right_ir.reset();
             motion_controller.set_goal(Coordinate2D(0.0, 0.0), M_PI / 2, centeringID);
             centeringID = std::nullopt;
             centeringStatus = NOT_CENTERING;
@@ -259,7 +260,6 @@ void Robot::drive(Coordinate2D goal_pos, double goal_angle, std::string id) {
 }
 
 void Robot::drive(double tiles, std::string id) {
-    const float TILE_SIZE_CM = 24 * 2.54;
     
     Coordinate2D offset(motion_controller.goal_angle());
     offset = offset.scale(TILE_SIZE_CM * tiles);

@@ -24,6 +24,9 @@ PacketType parse_packet_type(std::string type) {
     if (type == "DRIVE_ABSOLUTE") {
         return DRIVE_ABSOLUTE;
     }
+    if (type == "DRIVE_RELATIVE") {
+        return DRIVE_RELATIVE;
+    }
     if (type == "DRIVE_TILES") {
         return DRIVE_TILES;
     }
@@ -58,21 +61,29 @@ bool handle_packet(Robot& r, JsonDocument packet) {
         ASSERT_FIELD(packet, "rot", double)
 
         Coordinate2D coordinate = Coordinate2D(
-            packet["x"].as<double>(),
-            packet["y"].as<double>()
+            packet["x"].as<double>()*TILE_SIZE_CM,
+            packet["y"].as<double>()*TILE_SIZE_CM
         );
 
         double rotation = packet["rot"].as<double>();
 
         r.set_position(coordinate);
         r.set_rotation(rotation);
+        r.drive(coordinate,rotation);
     } else if (type == DRIVE_ABSOLUTE) {
         ASSERT_FIELD(packet, "x", double)
         ASSERT_FIELD(packet, "y", double)
         ASSERT_FIELD(packet, "rot", double)
         ASSERT_FIELD(packet, "packetId", const char *)
 
+        r.drive(Coordinate2D(packet["x"].as<double>()*TILE_SIZE_CM,packet["y"].as<double>()*TILE_SIZE_CM), packet["rot"].as<double>(), packet["packetId"].as<std::string>());
+    } else if (type == DRIVE_RELATIVE) {
+        ASSERT_FIELD(packet, "x", double)
+        ASSERT_FIELD(packet, "y", double)
+        ASSERT_FIELD(packet, "rot", double)
+        ASSERT_FIELD(packet, "packetId", const char *)
 
+        r.drive(Coordinate2D(packet["x"].as<double>()*TILE_SIZE_CM,packet["y"].as<double>()*TILE_SIZE_CM), packet["rot"].as<double>(), packet["packetId"].as<std::string>());
     } else if (type == TURN_BY_ANGLE) {
         ASSERT_FIELD(packet, "deltaHeadingRadians", double)
         ASSERT_FIELD(packet, "packetId", const char *)
@@ -91,8 +102,8 @@ bool handle_packet(Robot& r, JsonDocument packet) {
     } else if (type == CENTER_SEND) {
         ASSERT_FIELD(packet, "packetId", const char *)
 
-        send_success(packet["packetId"]); // Noop Center
-        // r.center(packet["packetId"].as<std::string>()); // Normal Center
+        //send_success(packet["packetId"]); // Noop Center
+        r.center(packet["packetId"].as<std::string>()); // Normal Center
     } else if (type == PING_SEND) {
         send_ping();
     }

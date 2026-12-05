@@ -42,6 +42,7 @@ float ACCELERATION_LIMIT_TPSPS = 125000;
 float MIN_MOTOR_POWER = 0.15; // Minimum motor power to elicit motor response, empirically determined
 float MIN_MOTOR_VELOCITY_TPS = 5000;
 float TILES_TO_TICKS = 2*12*TICKS_PER_ROTATION/(WHEEL_DIAMETER_INCHES*M_PI);
+float TILE_SIZE_CM = 24 * 2.54;
 
 int MAGNET_CCW_IS_POSITIVE = 1; // Set to 1 if counterclockwise rotation is positive, -1 if clockwise rotation is positive
 

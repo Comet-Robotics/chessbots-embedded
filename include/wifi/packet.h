@@ -16,6 +16,7 @@ enum PacketType : uint8_t {
     // SET_VAR,
     TURN_BY_ANGLE,
     DRIVE_ABSOLUTE,
+    DRIVE_RELATIVE,
     DRIVE_TILES,
     // DRIVE_TICKS,
     // ACTION_SUCCESS,
